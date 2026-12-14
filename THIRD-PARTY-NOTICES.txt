@@ -1,0 +1,69 @@
+RyzeLARP-AMD v1.1.0 - Third-party components / Composants tiers
+https://github.com/L1xRyze/RyzeLARP-AMD
+
+[English]
+
+bin\larp.exe, the scripts and the shader programs of bin\shader-replace are GPL-3.0-or-later (LICENSE). The
+package also holds components of other authors, each under its own license. Their license texts are in the
+licenses folder. This package contains no game file.
+
+Files of bin\, unchanged from the LARP AMD 4.5.1 package:
+
+1. bin\SDL3.dll: Simple DirectMedia Layer, file version 3.4.20.0.
+   Copyright (C) 1997-2026 Sam Lantinga. zlib license.
+   Source: https://github.com/libsdl-org/SDL
+   License: licenses\SDL3-LICENSE.txt
+
+2. bin\fsr\amd_fidelityfx_loader_dx12.dll (2.3.0.4555), bin\fsr\amd_fidelityfx_upscaler_dx12.dll (4.1.2.4555),
+   bin\fsr\amd_fidelityfx_framegeneration_dx12.dll (4.0.2.4555): AMD FidelityFX SDK.
+   Copyright (C) Advanced Micro Devices, Inc. The SDK's license file lists these signed DLLs among the files
+   under its MIT license; it also holds AMD's license for the SDK's other files.
+   Source: https://github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK
+   License: licenses\AMD-FidelityFX-SDK-license.md (docs/license.md of the SDK, branch main, read on
+   2026-12-14).
+
+3. bin\D3D12\D3D12Core.dll and bin\D3D12\d3d12SDKLayers.dll: Microsoft DirectX 12 Agility SDK 1.620.2, the
+   x64 files of the NuGet package Microsoft.Direct3D.D3D12 1.620.2, byte for byte.
+   (C) Microsoft Corporation. Microsoft Software License Terms. Both files are on the package's list of
+   distributable files. They stay under Microsoft's terms, not under the GPL: using them means accepting
+   those terms.
+   Source: https://www.nuget.org/packages/Microsoft.Direct3D.D3D12/1.620.2
+   License: licenses\Microsoft-DirectX-Agility-SDK-LICENSE.txt and
+   licenses\Microsoft-DirectX-Agility-SDK-distributable-files.txt (both from that package).
+
+4. bin\msvcp140.dll, bin\vcruntime140.dll, bin\vcruntime140_1.dll: Microsoft Visual C++ runtime 14.50.35719.0.
+   (C) Microsoft Corporation. Redistributable files of Microsoft Visual Studio, under its license terms.
+   See: https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files
+
+Compiled into bin\larp.exe:
+
+5. D3D12 Memory Allocator (AMD). MIT.
+   License: licenses\D3D12MemoryAllocator-LICENSE.txt and licenses\D3D12MemoryAllocator-NOTICES.txt
+   (crates/larp-gpu/d3d12ma of the source).
+
+6. NVIDIA Image Scaling SDK 1.0.3. Copyright (c) 2022 NVIDIA CORPORATION & AFFILIATES. MIT.
+   License: licenses\NVIDIA-Image-Scaling-LICENSE.txt (crates/larp-gpu/src/nis of the source).
+
+7. 67 Rust crates from crates.io (MIT, Apache-2.0, zlib, BSD-3-Clause, Unicode-3.0, CC0-1.0, Unlicense...).
+   List, licenses and license texts: licenses\RUST-CRATES-LICENSES.txt.
+
+Not in the package: Intel XeSS. When Intel XeSS frame generation is turned on (options.ini xess_fg = 2, 3
+or 4), larp downloads Intel's XeSS SDK once into bin\xess, under Intel's license. This package sets
+xess_fg = off.
+
+[Français]
+
+bin\larp.exe, les scripts et les programmes de shaders de bin\shader-replace sont sous GPL-3.0-or-later
+(LICENSE). Le paquet contient aussi des composants d'autres auteurs, chacun sous sa propre licence : ce sont
+ceux de la liste ci-dessus (1 à 7), et leurs textes de licence sont dans le dossier licenses. Ce paquet ne
+contient aucun fichier du jeu.
+
+- 1 à 4 : fichiers de bin\, inchangés depuis le paquet LARP AMD 4.5.1 (SDL3, AMD FidelityFX, DirectX 12
+  Agility SDK de Microsoft, runtime Visual C++ de Microsoft).
+- 5 à 7 : code compilé dans bin\larp.exe (D3D12 Memory Allocator, NVIDIA Image Scaling, 67 crates Rust).
+- Les deux DLL de bin\D3D12 restent sous les conditions de licence de Microsoft, pas sous la GPL : les
+  utiliser vaut acceptation de ces conditions. Elles figurent toutes deux dans la liste des fichiers
+  redistribuables du paquet NuGet Microsoft.Direct3D.D3D12 1.620.2, dont elles sont des copies exactes.
+- Pas dans le paquet : Intel XeSS. Si la génération d'images Intel XeSS est activée (xess_fg = 2, 3 ou 4
+  dans options.ini), larp télécharge une fois le SDK XeSS d'Intel dans bin\xess, sous la licence d'Intel.
+  Ce paquet règle xess_fg = off.

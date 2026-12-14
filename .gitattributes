@@ -1,0 +1,2 @@
+# The source change is kept byte for byte: some files it changes end their lines with CRLF.
+sources/*.diff -text

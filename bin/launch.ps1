@@ -19,7 +19,7 @@ if (-not (Test-Path $title)) { throw "no game at ${title}: run configure.cmd aga
 
 # options.ini: `key = value` lines, `;` starts a comment. A key left out keeps the value below.
 $ini = Join-Path $here 'options.ini'
-$opt = @{ frame_rate = 'default'; stream_budget = 'default'; wave_lanes = 'default'; darner_mouse = 'default'; fsr_fg_version = 'default'; gpu_debug = 'off'; mesh_counts = 'default'; heap_first_lane = 'default'; audio_gain = 'default'; audio_reverb = 'on'; byte_views = 'default'; shader_replace = 'on' ; pipeline_wait = 'full'; cpu_cores = 'fast'; compile_threads = 'default'; leave_out = 'none'; fg_hudless = 'off'; heap_nonuniform = 'default'; no_live_quads = 'default'; amd_leave_out = 'default'; defer_discards = 'off'; pipeline_hold = 'all'; fg_proxy = 'off'; antilag2 = 'menu'; xess_fg = '2'; game_taa = 'auto' }
+$opt = @{ frame_rate = 'default'; stream_budget = 'default'; wave_lanes = 'default'; darner_mouse = 'default'; fsr_fg_version = 'default'; gpu_debug = 'off'; mesh_counts = 'default'; heap_first_lane = 'default'; audio_gain = 'default'; audio_reverb = 'on'; byte_views = 'default'; shader_replace = 'on' ; pipeline_wait = 'full'; cpu_cores = 'fast'; compile_threads = 'default'; leave_out = 'none'; fg_hudless = 'off'; heap_nonuniform = 'default'; no_live_quads = 'default'; amd_leave_out = 'default'; defer_discards = 'off'; pipeline_hold = 'all'; fg_proxy = 'off'; antilag2 = 'menu'; xess_fg = '2'; game_taa = 'auto'; fg_pace_made = 'default' }
 if (Test-Path $ini) {
     foreach ($line in Get-Content $ini) {
         $t = ($line -replace '[;#].*$', '').Trim()
@@ -137,7 +137,7 @@ $xess = $opt['xess_fg'] -ne 'off' -and (Get-Xess)
 # XeSS frame generation takes its frames from larp's upscaler. With the game's own (settings.ini upscaler = off,
 # or dlss on a card without DLSS) it waits for frames that never come, and F10's frame generation entries wait
 # for a run without XeSS. The launcher sets FSR itself, but only when its settings are saved: say it here.
-# (RDNA4-fix package: added; nothing is changed, only said.)
+# (RyzeLARP-AMD: added; nothing is changed, only said.)
 if ($xess) {
     $settingsIni = Join-Path $here 'data\7952987A\settings.ini'
     $upscaler = ''
@@ -167,7 +167,7 @@ $env:LARP_FSR_PATH = Join-Path $bin 'fsr'
 if ($opt['wave_lanes'] -ne 'default') { $env:LARP_HOST_MAX_WAVE = $opt['wave_lanes'] }
 if ($opt['darner_mouse'] -eq 'on') { $env:LARP_MNK = '1' }
 if ($opt['fsr_fg_version'] -ne 'default') { $env:LARP_FSR_FG_VERSION = $opt['fsr_fg_version'] }
-# RDNA 4 fix package: gpu_debug is off unless options.ini says on (it cost about 13% of the frame rate on an RX 9060 XT).
+# RyzeLARP-AMD: gpu_debug is off unless options.ini says on (it cost about 13% of the frame rate on an RX 9060 XT).
 if ($opt['gpu_debug'] -eq 'on') { $env:LARP_D3D12_DRED = '1' }
 if ($opt['pipeline_wait'] -ne 'full') { $env:LARP_PIPELINE_WAIT_MS = $opt['pipeline_wait'] }
 if ($opt['cpu_cores'] -ne 'fast') { $env:LARP_CORES = $opt['cpu_cores'] }
@@ -179,6 +179,8 @@ if ($opt['mesh_counts'] -eq 'exact') { $env:LARP_MESH_COUNTS = 'exact' }
 if ($opt['no_live_quads'] -eq 'off') { $env:LARP_NO_LIVE_QUADS = '0' }
 elseif ($opt['no_live_quads'] -ne 'default') { $env:LARP_NO_LIVE_QUADS = $opt['no_live_quads'] }
 if ($opt['amd_leave_out'] -ne 'default') { $env:LARP_AMD_LEAVE_OUT = $opt['amd_leave_out'] }
+if ($opt['fg_pace_made'] -notin 'default', 'off') { throw "${ini}: fg_pace_made is default or off, not $($opt['fg_pace_made'])" }
+if ($opt['fg_pace_made'] -eq 'off') { $env:LARP_FG_PACE_MADE = '0' }
 if ($opt['defer_discards'] -eq 'on') { $env:LARP_DEFER_DISCARDS = '1' }
 if ($opt['pipeline_hold'] -eq 'drawn') { $env:LARP_PIPELINE_HOLD = 'drawn' }
 if ($opt['fg_proxy'] -eq 'on') { $env:LARP_FSR_FG_PROXY = '1' }

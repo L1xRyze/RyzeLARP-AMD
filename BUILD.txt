@@ -1,110 +1,87 @@
-﻿LARP AMD 4.5.1 - unofficial RDNA 4 fix - package v1.0.3
-https://github.com/L1xRyze/LARP-AMD-RDNA4-Fix
+RyzeLARP-AMD v1.1.0
+https://github.com/L1xRyze/RyzeLARP-AMD
 
 [English]
 
-bin\larp.exe: patched build, compiled on 2026-12-07 from github.com/iceboerg00/larp-amd, commit f074d77
-(tag v2026.12.06-amd-4.5.1), with a single change, given in rdna4-fix.diff (in this ZIP):
-  crates/larp-shader/src/emit/bitcode/opt.rs: the DXIL optimizer no longer merges the index of a non-uniform
-  descriptor heap handle with an equal index of a uniform handle. Fixes the 0xC0000005 crash in
-  amdxc64.dll+0x861b9f while pipelines are built on Radeon RX 9000 (RDNA 4). Port to 4.5.1 of gamingwithhomie/larp#1723.
+bin\larp.exe: RyzeLARP-AMD v1.1.0, built on 2026-12-13 from github.com/iceboerg00/larp-amd, commit f074d77
+(tag v2026.12.06-amd-4.5.1), plus 79 changes. The whole source change is
+sources\RyzeLARP-AMD-v1.1.0-on-larp-amd-f074d77.diff (82 files, +8,968 / -647 lines). It includes the RDNA 4
+fix of v1.0.x (rdna4-fix.diff) and a later fix on top of it (larpcity #6121). Authors and origin of each
+change: CREDITS.md.
 Windows x64, Rust 1.98.1, MSVC, cargo build --release -p larp --locked.
-SHA-256 of bin\larp.exe: cc42a990904a6df7a70b89c63437825644719757631905f9479ee4b990bb7793
+SHA-256 of bin\larp.exe: e56fb0f908256a480d5cb0d5bb18e65769cf5f3f1cba00b8fb674b56e35a0582
+Rust tests (cargo test --locked): 397 passed, 0 failed, 21 ignored.
+The executable holds folder paths of the PC it was built on (in Rust's error messages): a build made
+elsewhere from the same source gives a different SHA-256.
 
-Tested only on an AMD Radeon RX 9060 XT 16 GB, driver Adrenalin 32.0.32029.2010, Windows 11 build 26300.
-Not tested on other cards (RX 9070 / 9070 XT, RX 7000, RX 6000, NVIDIA).
+Tested in the game on one PC only: AMD Radeon RX 9060 XT 16 GB, AMD Ryzen 7 7800X3D, 32 GB, Windows 11 Pro
+build 26300, AMD driver 32.0.32029.2010, 2560x1440. Results and limits: README.md.
 
-Differences from the official package larp-amd-fix-4.5.1.zip
-(SHA-256 4e53c149008976c042e50523ddd2226dab8c53d5c9bbee5860608b21efe314fe):
+Differences from the RyzeLARP-AMD v1.0.3 package (larp-amd-4.5.1-rdna4-fix-v1.0.3.zip):
   - bin\larp.exe replaced (above);
-  - bin\dlss removed (NVIDIA DLSS, not used on an AMD card);
-  - bin\launch.ps1 (used by series-x.cmd, series-s.cmd and the launcher's Start game): one block added, which
-    only prints a warning when Intel XeSS frame generation is on (options.ini xess_fg) while settings.ini names
-    no upscaler of larp's (upscaler = off, or dlss without an NVIDIA card). XeSS then waits forever for frames
-    ("waiting for the upscaler's frames" in F10, "XeSS (waiting)" in F9) and F10's frame generation is ignored.
-    Nothing is changed; fix: F10 > Upscaler: FSR, or xess_fg = off in options.ini to use F10's FSR frame generation;
-  - GPU crash data off by default (v1.0.3): gpu_debug = off in options.ini, bin\launch.ps1 and the launcher
-    (Troubleshooting > GPU crash data). The official 4.5.1 has it on; it adds a marker before each of the game's
-    draws. Measured on the tested card, same save and view, cap 60: 36.3 and 36.6 fps off, 32.0 and 31.5 fps on,
-    about 4.3 ms a frame. Turn it on to report a GPU crash ("device removed"): only then does logs\play.log
-    name the shader, and only then does the RX 6000 world-entry crash fix learn from a crash;
-  - added: this BUILD.txt, rdna4-fix.diff (the source change) and LICENSE (GNU GPL version 3).
-Every other file is the official package's, unchanged.
+  - bin\shader-replace: 22 .dxil programs rebuilt from the v1.1.0 source; the 133 other files unchanged;
+  - bin\launch.ps1: reads fg_pace_made in options.ini (off sets LARP_FG_PACE_MADE=0); two comments renamed;
+  - options.ini: xess_fg = off (FSR frame generation of F10 instead of Intel XeSS's) and the new line
+    fg_pace_made = off, the settings v1.1.0 was tested with; comments updated;
+  - added: README.md, CREDITS.md, THIRD-PARTY-NOTICES.txt, the licenses folder (licenses of the third-party
+    components) and the sources folder (the source change above);
+  - this BUILD.txt.
+Every other file is unchanged: the DLLs of bin\ (same versions as LARP AMD 4.5.1), bin\launcher.ps1,
+bin\configure.ps1, bindings.ini, the .cmd files, LICENSE, README.txt (LARP AMD's own) and rdna4-fix.diff.
+Differences from the official package larp-amd-fix-4.5.1.zip (SHA-256
+4e53c149008976c042e50523ddd2226dab8c53d5c9bbee5860608b21efe314fe): those above, and those of v1.0.x
+(bin\dlss removed, a warning about Intel XeSS frame generation in bin\launch.ps1, gpu_debug = off).
 
-First start: every shader is translated again and every pipeline is built again (the cache is keyed by the
-translator's code): about 15 to 20 minutes on the tested card. This is normal and happens once. If wave_lanes
-was set to 32 in options.ini, set it back to default.
+Building from source:
+  git clone https://github.com/iceboerg00/larp-amd
+  cd larp-amd
+  git checkout f074d77
+  git apply path\to\RyzeLARP-AMD-v1.1.0-on-larp-amd-f074d77.diff
+  cargo build --release -p larp --locked
+git apply warns once about a blank line at the end of a file: this is expected. The result is exactly the
+source of v1.1.0 (git tree 1a767fac0e913d51f2621b73b9ba2d3ff4f6b691). Checked on 2026-12-14 on a fresh
+clone: the diff applies, the tree matches and the build succeeds.
 
-Updating an existing 4.5.1 installation: copy only bin\larp.exe over the old one, after keeping a copy of it.
-Do not extract the whole ZIP over it: options.ini and bindings.ini would be replaced by the original ones.
-Then set gpu_debug = off in your options.ini (or launcher > Troubleshooting > GPU crash data: Off), which
-v1.0.3 does for a new installation.
-
-Frame rate: the game caps it at 30 unless F10 or the launcher says otherwise (options.ini frame_rate =
-default). On the tested card the game ran at 36 fps once the cap was 60: set a cap of 60 in F10 or the
-launcher if your card has the headroom.
-
-Checking: Get-FileHash .\bin\larp.exe -Algorithm SHA256 must give the SHA-256 above. If the game still crashes
-in amdxc64.dll and data\7952987A\crashes.log shows larp.exe+0x3f58f6, +0x3b5320, +0x3ee1e3 and +0x337e08,
-the original 4.5.1 larp.exe is the one that ran, not this one.
-
-Building from source: git clone https://github.com/iceboerg00/larp-amd, git checkout f074d77,
-git apply rdna4-fix.diff, cargo build --release -p larp --locked (Rust 1.98.1, Windows, MSVC).
-
-License: GPL-3.0-or-later (LICENSE). Source: commit f074d77 above and rdna4-fix.diff.
+License: GPL-3.0-or-later (LICENSE). Third-party components: THIRD-PARTY-NOTICES.txt and the licenses folder.
 
 [Français]
 
-bin\larp.exe : version corrigée, compilée le 2026-12-07 depuis github.com/iceboerg00/larp-amd, commit f074d77
-(tag v2026.12.06-amd-4.5.1), avec une seule modification, donnée dans rdna4-fix.diff (dans ce ZIP) :
-  crates/larp-shader/src/emit/bitcode/opt.rs : l'optimiseur DXIL ne fusionne plus l'index d'un handle de tas
-  non-uniform avec un index égal d'un handle uniform. Corrige le crash 0xC0000005 dans amdxc64.dll+0x861b9f
-  pendant la compilation des pipelines sur Radeon RX 9000 (RDNA 4). Portage sur 4.5.1 de gamingwithhomie/larp#1723.
+bin\larp.exe : RyzeLARP-AMD v1.1.0, compilé le 2026-12-13 depuis github.com/iceboerg00/larp-amd, commit
+f074d77 (tag v2026.12.06-amd-4.5.1), plus 79 changements. La modification complète des sources est
+sources\RyzeLARP-AMD-v1.1.0-on-larp-amd-f074d77.diff (82 fichiers, +8 968 / -647 lignes). Elle comprend le
+correctif RDNA 4 de la v1.0.x (rdna4-fix.diff) et une correction ultérieure par-dessus (larpcity #6121).
+Auteurs et origine de chaque changement : CREDITS.md.
 Windows x64, Rust 1.98.1, MSVC, cargo build --release -p larp --locked.
-SHA-256 de bin\larp.exe : cc42a990904a6df7a70b89c63437825644719757631905f9479ee4b990bb7793
+SHA-256 de bin\larp.exe : e56fb0f908256a480d5cb0d5bb18e65769cf5f3f1cba00b8fb674b56e35a0582
+Tests Rust (cargo test --locked) : 397 réussis, 0 échec, 21 ignorés.
+L'exécutable contient des chemins de dossiers du PC qui l'a compilé (dans les messages d'erreur de Rust) :
+une compilation faite ailleurs à partir des mêmes sources donne un autre SHA-256.
 
-Testé uniquement sur une AMD Radeon RX 9060 XT 16 Go, pilote Adrenalin 32.0.32029.2010, Windows 11 build 26300.
-Non testé sur les autres cartes (RX 9070 / 9070 XT, RX 7000, RX 6000, NVIDIA).
+Testé en jeu sur un seul PC : AMD Radeon RX 9060 XT 16 Go, AMD Ryzen 7 7800X3D, 32 Go, Windows 11 Pro
+build 26300, pilote AMD 32.0.32029.2010, 2560x1440. Résultats et limites : README.md.
 
-Différences avec le paquet officiel larp-amd-fix-4.5.1.zip (SHA-256 ci-dessus) :
+Différences avec le paquet RyzeLARP-AMD v1.0.3 (larp-amd-4.5.1-rdna4-fix-v1.0.3.zip) :
   - bin\larp.exe remplacé (ci-dessus) ;
-  - bin\dlss retiré (DLSS de NVIDIA, inutilisé sur une carte AMD) ;
-  - bin\launch.ps1 (utilisé par series-x.cmd, series-s.cmd et le bouton Start game du launcher) : un bloc ajouté, qui
-    affiche seulement un avertissement quand la génération d'images Intel XeSS est active (options.ini xess_fg) alors
-    que settings.ini ne nomme aucun upscaler de larp (upscaler = off, ou dlss sans carte NVIDIA). XeSS attend alors
-    sans fin (« waiting for the upscaler's frames » dans F10, « XeSS (waiting) » dans F9) et la génération d'images
-    de F10 est ignorée. Rien n'est modifié ; solution : F10 > Upscaler : FSR, ou xess_fg = off dans options.ini
-    pour utiliser la génération d'images FSR de F10 ;
-  - données de crash GPU désactivées par défaut (v1.0.3) : gpu_debug = off dans options.ini, bin\launch.ps1 et le
-    launcher (Troubleshooting > GPU crash data). La 4.5.1 officielle les active ; elles ajoutent un marqueur avant
-    chaque draw du jeu. Mesuré sur la carte testée, même sauvegarde et même vue, limite à 60 : 36,3 et 36,6 FPS sans,
-    32,0 et 31,5 FPS avec, environ 4,3 ms par image. Les activer pour signaler un crash GPU (« device removed ») :
-    c'est seulement alors que logs\play.log nomme le shader et que le correctif RX 6000 de l'entrée dans le
-    monde apprend d'un crash ;
-  - ajoutés : ce fichier BUILD.txt, rdna4-fix.diff (la modification du code source) et LICENSE (GNU GPL version 3).
-Tous les autres fichiers sont ceux du paquet officiel, à l'identique.
+  - bin\shader-replace : 22 programmes .dxil recompilés depuis les sources de la v1.1.0 ; les 133 autres
+    fichiers inchangés ;
+  - bin\launch.ps1 : lit fg_pace_made dans options.ini (off donne LARP_FG_PACE_MADE=0) ; deux commentaires
+    renommés ;
+  - options.ini : xess_fg = off (la génération d'images FSR de F10 au lieu de celle d'Intel XeSS) et la
+    nouvelle ligne fg_pace_made = off, les réglages avec lesquels la v1.1.0 a été testée ; commentaires mis à
+    jour ;
+  - ajoutés : README.md, CREDITS.md, THIRD-PARTY-NOTICES.txt, le dossier licenses (licences des composants
+    tiers) et le dossier sources (la modification des sources ci-dessus) ;
+  - ce fichier BUILD.txt.
+Tous les autres fichiers sont inchangés : les DLL de bin\ (mêmes versions que LARP AMD 4.5.1),
+bin\launcher.ps1, bin\configure.ps1, bindings.ini, les fichiers .cmd, LICENSE, README.txt (celui de LARP AMD)
+et rdna4-fix.diff.
+Différences avec le paquet officiel larp-amd-fix-4.5.1.zip (SHA-256 ci-dessus) : celles ci-dessus, et celles
+de la v1.0.x (bin\dlss retiré, un avertissement sur la génération d'images Intel XeSS dans bin\launch.ps1,
+gpu_debug = off).
 
-Premier lancement : tous les shaders sont retraduits et tous les pipelines reconstruits (le cache est indexé sur
-le code du traducteur) : environ 15 à 20 minutes sur la carte testée. C'est normal et ne se produit qu'une fois.
-Si wave_lanes avait été passé à 32 dans options.ini, le remettre à default.
+Compiler depuis les sources : les mêmes commandes que ci-dessus. git apply signale une fois une ligne vide en
+fin de fichier : c'est attendu. Le résultat est exactement le code source de la v1.1.0 (arbre git
+1a767fac0e913d51f2621b73b9ba2d3ff4f6b691). Vérifié le 2026-12-14 sur un clone neuf : le diff s'applique,
+l'arbre est identique et la compilation réussit.
 
-Mise à jour d'une installation 4.5.1 existante : copier seulement bin\larp.exe par-dessus l'ancien, après en
-avoir gardé une copie. Ne pas extraire tout le ZIP par-dessus : options.ini et bindings.ini seraient remplacés
-par ceux d'origine. Mettre ensuite gpu_debug = off dans son options.ini (ou launcher > Troubleshooting > GPU
-crash data : Off), ce que la v1.0.3 fait pour une nouvelle installation.
-
-Images par seconde : le jeu les limite à 30 sauf si F10 ou le launcher disent autre chose (options.ini
-frame_rate = default). Sur la carte testée, le jeu tournait à 36 FPS une fois la limite à 60 : mettre une
-limite de 60 dans F10 ou le launcher si la carte a de la marge.
-
-Vérification : Get-FileHash .\bin\larp.exe -Algorithm SHA256 doit donner le SHA-256 ci-dessus. Si le jeu plante
-encore dans amdxc64.dll et que data\7952987A\crashes.log montre larp.exe+0x3f58f6, +0x3b5320, +0x3ee1e3 et
-+0x337e08, c'est le larp.exe 4.5.1 d'origine qui a tourné, pas celui-ci.
-
-Compiler depuis la source : git clone https://github.com/iceboerg00/larp-amd, git checkout f074d77,
-git apply rdna4-fix.diff, cargo build --release -p larp --locked (Rust 1.98.1, Windows, MSVC).
-
-Licence : GPL-3.0-or-later (LICENSE). Source : le commit f074d77 ci-dessus et rdna4-fix.diff.
-
-Original BUILD.txt / BUILD.txt d'origine :
-larp.exe built 2026-12-06 from github.com/iceboerg00/larp-amd, tag v2026.12.06-amd-4.5.1, commit f074d77 (4.5 d4dbf22 + gamingwithhomie/larp v1.1.12-amd RX 6000, water and shadow shader fixes + borderless, bindings.ini and FSR 3.1 fixes, native upscaler mode, card windows kept as in 4.4; Windows x64, Rust 1.98.1, MSVC)
+Licence : GPL-3.0-or-later (LICENSE). Composants tiers : THIRD-PARTY-NOTICES.txt et le dossier licenses.
